@@ -1,0 +1,25 @@
+{
+  "name": "CDSA Daily",
+  "short_name": "CDSA Daily",
+  "description": "3-to-5 minute 100% offline daily refresher for SOC Tier 1 & HTB CDSA cybersecurity knowledge",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B1F3A",
+  "theme_color": "#0B1F3A",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
