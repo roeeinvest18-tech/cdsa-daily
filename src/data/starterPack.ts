@@ -7,6 +7,12 @@ import { NETWORK_LINUX_SOC_CARDS } from './packs/networkLinuxSoc';
 import { INTERVIEW_PREP_CARDS } from './packs/interviewPrep';
 import { LEVELED_FLASHCARDS } from './packs/leveledFlashcards';
 import { EXTRA_MCQ_CARDS } from './packs/extraMcqs';
+import { WINDOWS_INTERNALS_CARDS } from './packs/windowsInternals';
+import { MEMORY_FORENSICS_CARDS } from './packs/memoryForensics';
+import { TIMELINE_SYNC_CARDS } from './packs/timelineSync';
+import { MITRE_DETECTION_CARDS } from './packs/mitreDetection';
+import { AD_AUTH_NET_EXPANSION_CARDS } from './packs/adAuthNetworkExpansion';
+import { SPL_METHODOLOGY_EXPANSION_CARDS } from './packs/splMethodologyExpansion';
 
 export const STARTER_PACK: CardPack = {
   pack_id: STARTER_PACK_VERSION,
@@ -14,10 +20,16 @@ export const STARTER_PACK: CardPack = {
   cards: [
     ...INTERVIEW_PREP_CARDS,
     ...WINDOWS_EVENTS_CARDS,
+    ...WINDOWS_INTERNALS_CARDS,
+    ...MEMORY_FORENSICS_CARDS,
     ...SPL_KQL_CARDS,
     ...AD_ATTACKS_CARDS,
     ...DFIR_FORENSICS_CARDS,
+    ...TIMELINE_SYNC_CARDS,
     ...NETWORK_LINUX_SOC_CARDS,
+    ...MITRE_DETECTION_CARDS,
+    ...AD_AUTH_NET_EXPANSION_CARDS,
+    ...SPL_METHODOLOGY_EXPANSION_CARDS,
     ...LEVELED_FLASHCARDS,
     ...EXTRA_MCQ_CARDS,
   ],

@@ -109,6 +109,45 @@ export function getCardSubtopic(card: Card): string {
       }
       return 'מתודולוגיה ודוח CDSA';
     }
+    case 'Windows Internals': {
+      if (id.includes('token') || id.includes('uac') || id.includes('wow64') || id.includes('service-account')) {
+        return 'הרשאות, Tokens ו-UAC';
+      }
+      if (id.includes('scm') || id.includes('admin-share') || id.includes('named-pipe') || id.includes('start-type')) {
+        return 'שירותים, Named Pipes ו-ADMIN$';
+      }
+      if (id.includes('mem') || id.includes('rwx') || id.includes('handles') || id.includes('injection') || id.includes('granted') || id.includes('dll')) {
+        return 'זיכרון תהליכים והזרקה';
+      }
+      return 'תהליכים ו-Process Tree';
+    }
+    case 'Memory Forensics & Volatility 3': {
+      if (id.includes('string') || id.includes('carving') || id.includes('static') || id.includes('shared')) {
+        return 'ניתוח סטטי ומחרוזות';
+      }
+      if (id.includes('kape') || id.includes('mfte') || id.includes('srum') || id.includes('regripper') || id.includes('sysinternals') || id.includes('yara') || id.includes('task')) {
+        return 'כלי DFIR (KAPE, Zimmerman, YARA)';
+      }
+      return 'Volatility 3 — תהליכים וזיכרון';
+    }
+    case 'Timeline & Time Sync': {
+      if (id.includes('utc') || id.includes('skew') || id.includes('parsing') || id.includes('dst') || id.includes('lag')) {
+        return 'שעונים, UTC ו-Clock Skew';
+      }
+      return 'שחזור ציר זמן וקורלציה';
+    }
+    case 'MITRE ATT&CK': {
+      if (id.includes('hierarchy') || id.includes('evidence') || id.includes('confirmed')) {
+        return 'מבנה MITRE ומתודולוגיית מיפוי';
+      }
+      return 'טקטיקות ליבה בחקירת SOC';
+    }
+    case 'Detection Engineering': {
+      if (id.includes('baseline') || id.includes('fp') || id.includes('count') || id.includes('gap') || id.includes('historical')) {
+        return 'Baselines, אנומליות והפחתת FP';
+      }
+      return 'אסטרטגיות זיהוי ו-Threat Hunting';
+    }
     default:
       return 'כללי';
   }

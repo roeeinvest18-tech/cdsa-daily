@@ -3,18 +3,33 @@ export type PracticeModeFilter = 'all' | 'flashcard' | 'interactive';
 export type DifficultyLevel = 'easy' | 'medium' | 'hard';
 export type DifficultyFilter = 'all' | DifficultyLevel;
 
-export const STARTER_PACK_VERSION = 'cdsa-cheatsheet-v7';
+export const STARTER_PACK_VERSION = 'cdsa-cheatsheet-v8';
 
 export const DEFAULT_TOPICS = [
   'SOC Interview Prep',
+  'Active Directory Attacks',
   'Windows Event IDs & Sysmon',
+  'Windows Internals',
+  'Memory Forensics & Volatility 3',
   'Splunk SPL & KQL',
   'DFIR & Velociraptor',
-  'Active Directory Attacks',
+  'Timeline & Time Sync',
   'Network & Responder',
   'Linux Forensics',
+  'MITRE ATT&CK',
+  'Detection Engineering',
   'SOC Workflow & Reporting',
 ] as const;
+
+export interface CardDetails {
+  definition?: string;
+  howItWorks?: string;
+  investigate?: string;
+  tools?: string;
+  mitre?: string;
+  mistakes?: string;
+  related?: string[];
+}
 
 export interface GuidedPath {
   id: string;
@@ -38,6 +53,7 @@ export interface Card {
   chips?: string[];
   answer: string;
   explanation: string;
+  details?: CardDetails;
   pack_id?: string;
   pack_title?: string;
 }

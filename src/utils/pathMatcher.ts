@@ -34,12 +34,17 @@ export function findGuidedPathForCard(
   const topicMap: Record<string, string> = {
     'Active Directory Attacks': 'path-kerberoasting-root',
     'Windows Event IDs & Sysmon': 'path-windows-sysmon',
+    'Windows Internals': 'path-windows-sysmon',
+    'Memory Forensics & Volatility 3': 'path-memory-volatility',
     'Splunk SPL & KQL': 'path-splunk-kql-hunt',
     'DFIR & Velociraptor': 'path-dfir-velociraptor',
+    'Timeline & Time Sync': 'path-timeline-methodology',
     'Network & Responder': 'path-network-linux',
     'Linux Forensics': 'path-network-linux',
+    'MITRE ATT&CK': 'path-phishing-to-c2',
+    'Detection Engineering': 'path-splunk-kql-hunt',
     'SOC Interview Prep': 'path-interview-master',
-    'SOC Workflow & Reporting': 'path-phishing-to-c2',
+    'SOC Workflow & Reporting': 'path-timeline-methodology',
   };
 
   const targetId = topicMap[card.topic];

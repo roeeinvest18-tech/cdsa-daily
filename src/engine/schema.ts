@@ -1,6 +1,7 @@
 import type {
   BackupPayload,
   Card,
+  CardDetails,
   CardPack,
   CardType,
   DifficultyLevel,
@@ -162,6 +163,14 @@ export function validatePackJson(
           : undefined,
         answer: (c.answer as string).trim(),
         explanation: (c.explanation as string).trim(),
+        option_notes:
+          c.option_notes && typeof c.option_notes === 'object' && !Array.isArray(c.option_notes)
+            ? (c.option_notes as Record<string, string>)
+            : undefined,
+        details:
+          c.details && typeof c.details === 'object' && !Array.isArray(c.details)
+            ? (c.details as CardDetails)
+            : undefined,
         pack_id: (obj.pack_id as string).trim(),
         pack_title: (obj.pack_title as string).trim(),
       });

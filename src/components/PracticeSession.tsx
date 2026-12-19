@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   X,
   CheckCircle2,
@@ -18,6 +18,7 @@ import { getCardSubtopic } from '../utils/subtopics';
 import { DIFFICULTY_META, getCardDifficulty } from '../utils/difficulty';
 import { findGuidedPathForCard } from '../utils/pathMatcher';
 import { CodeBlock } from './CodeBlock';
+import { CardDetailsPanel } from './CardDetailsPanel';
 
 interface QueueItem {
   card: Card;
@@ -94,10 +95,15 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
   onExit,
 }) => {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [queue, setQueue] = useState<QueueItem[]>(() =>
     initialCards.map((card) => ({ card, isRetry: false }))
   );
   const [cursor, setCursor] = useState(0);
+
+  useEffect(() => {
+    setDetailsOpen(false);
+  }, [cursor]);
   const [stepStates, setStepStates] = useState<Record<number, StepState>>({});
   const [shuffledOptionsByStep, setShuffledOptionsByStep] = useState<
     Record<number, string[]>
@@ -639,6 +645,14 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
               </button>
             </div>
 
+            {stepState.flashcardHasFlipped && card.details && (
+              <CardDetailsPanel
+                details={card.details}
+                open={detailsOpen}
+                onToggle={() => setDetailsOpen((prev) => !prev)}
+              />
+            )}
+
             {stepState.flashcardHasFlipped && (
               <div className="grid grid-cols-4 gap-2">
                 <button
@@ -732,6 +746,14 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
                 {card.explanation}
               </p>
             </div>
+
+            {card.details && (
+              <CardDetailsPanel
+                details={card.details}
+                open={detailsOpen}
+                onToggle={() => setDetailsOpen((prev) => !prev)}
+              />
+            )}
 
             {stepState.checkedState === 'wrong' &&
               recommendedPath &&

@@ -14,7 +14,7 @@ import { hasHebrew } from '../../utils/bidi';
 import { getCardSubtopic, getSubtopicsForTopic } from '../../utils/subtopics';
 import { getCardDifficulty } from '../../utils/difficulty';
 import { findGuidedPathForCard } from '../../utils/pathMatcher';
-import type { CardProgress } from '../../types';
+import { DEFAULT_TOPICS, type CardProgress } from '../../types';
 
 describe('SRS scheduler', () => {
   it('schedules again, hard, good, easy with bounded easeFactor and lapses', () => {
@@ -141,13 +141,20 @@ describe('SRS scheduler', () => {
 });
 
 describe('Starter Pack completeness & Hebrew explanations', () => {
-  it('every card in STARTER_PACK has Hebrew explanation and valid Event Code 4624 flashcard', () => {
-    expect(STARTER_PACK.cards.length).toBeGreaterThanOrEqual(100);
+  it('every card in STARTER_PACK has unique ID, Hebrew explanation, covers all 13 topics, and valid Event Code 4624 flashcard', () => {
+    expect(STARTER_PACK.cards.length).toBeGreaterThanOrEqual(350);
+    const seenIds = new Set<string>();
     for (const card of STARTER_PACK.cards) {
+      expect(seenIds.has(card.id)).toBe(false);
+      seenIds.add(card.id);
       expect(hasHebrew(card.explanation)).toBe(true);
       if (card.type === 'fill_blank') {
         expect(card.code_snippet).toMatch(/_{3,}/);
       }
+    }
+
+    for (const topic of DEFAULT_TOPICS) {
+      expect(STARTER_PACK.cards.some((c) => c.topic === topic)).toBe(true);
     }
 
     const c4624 = STARTER_PACK.cards.find((c) => c.id === 'fc-eid-4624');
@@ -163,7 +170,7 @@ describe('Starter Pack completeness & Hebrew explanations', () => {
   });
 
   it('all GUIDED_PATHS are schema-valid, Hebrew-explained, mix flashcards & MCQs, and map to every topic', () => {
-    expect(GUIDED_PATHS.length).toBe(8);
+    expect(GUIDED_PATHS.length).toBe(10);
     const allIds = new Set<string>();
     for (const path of GUIDED_PATHS) {
       const check = validatePackJson(
@@ -294,7 +301,7 @@ describe('Starter Pack completeness & Hebrew explanations', () => {
 });
 
 describe('Schema validator', () => {
-  it('validates starter pack cleanly and counts new vs updated cards', () => {
+  it('validates starter pack cleanly, preserves card details, and counts new vs updated cards', () => {
     const existing = new Set<string>(['win-4625-spray']);
     const raw = JSON.stringify(STARTER_PACK);
     const res = validatePackJson(raw, existing);
@@ -302,6 +309,9 @@ describe('Schema validator', () => {
     if (res.ok) {
       expect(res.updatedCount).toBe(1);
       expect(res.newCount).toBe(STARTER_PACK.cards.length - 1);
+      const pidCard = res.pack.cards.find((c) => c.id === 'wi-pid-ppid-reuse');
+      expect(pidCard?.details?.definition).toBeTruthy();
+      expect(pidCard?.details?.related?.length).toBeGreaterThan(0);
     }
   });
 

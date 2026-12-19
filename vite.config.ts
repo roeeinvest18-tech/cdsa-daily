@@ -60,4 +60,15 @@ function precacheServiceWorkerPlugin(): Plugin {
 export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss(), precacheServiceWorkerPlugin()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('src/data/')) {
+            return 'card-data';
+          }
+        },
+      },
+    },
+  },
 });
