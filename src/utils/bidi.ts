@@ -15,9 +15,22 @@ export function getLocalDateString(date: Date = new Date()): string {
   return `${year}-${month}-${day}`;
 }
 
-export function getYesterdayDateString(todayStr: string): string {
-  const [y, m, d] = todayStr.split('-').map(Number);
+export function addDaysToDateString(dateStr: string, days: number): string {
+  const [y, m, d] = dateStr.split('-').map(Number);
   const dt = new Date(y, m - 1, d);
-  dt.setDate(dt.getDate() - 1);
+  dt.setDate(dt.getDate() + days);
   return getLocalDateString(dt);
+}
+
+export function getYesterdayDateString(todayStr: string): string {
+  return addDaysToDateString(todayStr, -1);
+}
+
+export function getDayOfWeek(dateStr: string): number {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return new Date(y, m - 1, d).getDay();
+}
+
+export function isShabbatDate(dateStr: string): boolean {
+  return getDayOfWeek(dateStr) === 6;
 }

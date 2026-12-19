@@ -3,7 +3,7 @@ export type PracticeModeFilter = 'all' | 'flashcard' | 'interactive';
 export type DifficultyLevel = 'easy' | 'medium' | 'hard';
 export type DifficultyFilter = 'all' | DifficultyLevel;
 
-export const STARTER_PACK_VERSION = 'cdsa-cheatsheet-v8';
+export const STARTER_PACK_VERSION = 'cdsa-cheatsheet-v9';
 
 export const DEFAULT_TOPICS = [
   'SOC Interview Prep',
@@ -45,6 +45,7 @@ export interface Card {
   topic: string;
   subtopic?: string;
   difficulty?: DifficultyLevel;
+  isCombinedScenario?: boolean;
   type: CardType;
   question: string;
   code_snippet?: string;
@@ -74,6 +75,8 @@ export interface CardProgress {
   lastReviewedAt: number | null;
   totalCorrect: number;
   totalAttempts: number;
+  inMistakesQueue?: boolean;
+  mistakeStreak?: number;
 }
 
 export interface UserStats {
@@ -84,6 +87,29 @@ export interface UserStats {
   todayDate: string;
   todayCount: number;
   todayCorrect: number;
+  shabbatProtectionEnabled?: boolean;
+  travelModeEnabled?: boolean;
+  protectedDates?: string[];
+}
+
+export type CheatSheetCategory =
+  | 'Windows Event IDs'
+  | 'Sysmon IDs'
+  | 'Splunk SPL'
+  | 'KQL'
+  | 'PowerShell & DFIR'
+  | 'Velociraptor'
+  | 'Active Directory'
+  | 'Network & Responder'
+  | 'Linux Forensics';
+
+export interface CheatSheetEntry {
+  id: string;
+  category: CheatSheetCategory;
+  title: string;
+  command: string;
+  summary: string;
+  tags: string[];
 }
 
 export type Rating = 'again' | 'hard' | 'good' | 'easy';

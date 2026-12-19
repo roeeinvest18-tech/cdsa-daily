@@ -2,9 +2,15 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { STARTER_PACK } from './data/starterPack';
 import { GUIDED_PATHS } from './data/guidedPaths';
 import {
-  buildDailySession,
+  CHEAT_SHEET_CATEGORIES,
+  CHEAT_SHEET_ENTRIES,
+} from './data/cheatSheet';
+import {
+  buildMistakesSession,
+  buildProgressiveSession,
   createInitialStats,
   scheduleCard,
+  toggleTravelMode,
   updateStatsForAnswer,
 } from './engine/srs';
 import {
@@ -59,6 +65,9 @@ export function App() {
   const [sessionCards, setSessionCards] = useState<Card[]>([]);
   const [sessionTopic, setSessionTopic] = useState<string | null>(null);
   const [sessionSubtopic, setSessionSubtopic] = useState<string | null>(null);
+  const [sessionTitleOverride, setSessionTitleOverride] = useState<
+    string | undefined
+  >(undefined);
   const [sessionNonce, setSessionNonce] = useState(0);
   const [activeGuidedPath, setActiveGuidedPath] = useState<GuidedPath | null>(
     null
@@ -106,31 +115,71 @@ export function App() {
       topic: string | null,
       overrideMode?: PracticeModeFilter,
       subtopic: string | null = null,
-      overrideDifficulty?: DifficultyFilter
+      overrideDifficulty?: DifficultyFilter,
+      combinedHardMode?: boolean
     ) => {
       const activeMode = overrideMode ?? modeFilter;
       const activeDifficulty = overrideDifficulty ?? difficultyFilter;
-      const queue = buildDailySession(
-        cards,
-        progressMap,
+      const result = buildProgressiveSession(cards, progressMap, {
         topic,
-        10,
-        Date.now(),
-        activeMode,
+        difficulty: activeDifficulty,
+        mode: activeMode,
         subtopic,
-        activeDifficulty
-      );
-      if (queue.length === 0) return;
+        limit: 10,
+        now: Date.now(),
+        combinedHardMode,
+      });
+      if (result.cards.length === 0) return;
       setStreakBeforeSession(stats.currentStreak);
       setActiveGuidedPath(null);
-      setSessionTopic(topic);
+      setSessionTopic(result.resolvedTopic);
       setSessionSubtopic(subtopic);
-      setSessionCards(queue);
+      setSessionTitleOverride(
+        result.isCombinedMode
+          ? 'תרחישים משולבים (קשה)'
+          : undefined
+      );
+      setSessionCards(result.cards);
       setSessionNonce((n) => n + 1);
       setView('session');
     },
     [cards, progressMap, stats.currentStreak, modeFilter, difficultyFilter]
   );
+
+  const startMistakesSession = useCallback(() => {
+    const queue = buildMistakesSession(cards, progressMap, 20);
+    if (queue.length === 0) return;
+    setStreakBeforeSession(stats.currentStreak);
+    setActiveGuidedPath(null);
+    setSessionTopic(null);
+    setSessionSubtopic(null);
+    setSessionTitleOverride('חזרה על טעויות');
+    setSessionCards(queue);
+    setSessionNonce((n) => n + 1);
+    setView('session');
+  }, [cards, progressMap, stats.currentStreak]);
+
+  const handleToggleTravelMode = useCallback(() => {
+    setStats((prev) => {
+      const next = toggleTravelMode(prev, getLocalDateString());
+      saveStats(next).catch(() => undefined);
+      return next;
+    });
+  }, []);
+
+  const handleQuickExportBackup = useCallback(async () => {
+    const payload = await exportFullBackup();
+    const json = JSON.stringify(payload, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `cdsa-daily-backup-${getLocalDateString()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, []);
 
   const activeSessionSubtopics = useMemo(() => {
     if (!sessionTopic) return [];
@@ -151,19 +200,17 @@ export function App() {
   const handleSwitchSubtopic = useCallback(
     (subtopic: string | null) => {
       if (!sessionTopic) return;
-      const queue = buildDailySession(
-        cards,
-        progressMap,
-        sessionTopic,
-        10,
-        Date.now(),
-        modeFilter,
+      const result = buildProgressiveSession(cards, progressMap, {
+        topic: sessionTopic,
+        difficulty: difficultyFilter,
+        mode: modeFilter,
         subtopic,
-        difficultyFilter
-      );
-      if (queue.length === 0) return;
+        limit: 10,
+        now: Date.now(),
+      });
+      if (result.cards.length === 0) return;
       setSessionSubtopic(subtopic);
-      setSessionCards(queue);
+      setSessionCards(result.cards);
       setSessionNonce((n) => n + 1);
     },
     [cards, progressMap, sessionTopic, modeFilter, difficultyFilter]
@@ -176,6 +223,7 @@ export function App() {
       setActiveGuidedPath(path);
       setSessionTopic(null);
       setSessionSubtopic(null);
+      setSessionTitleOverride(undefined);
       setSessionCards(path.cards);
       setSessionNonce((n) => n + 1);
       setView('session');
@@ -257,8 +305,21 @@ export function App() {
           difficultyFilter={difficultyFilter}
           onSelectDifficulty={setDifficultyFilter}
           guidedPaths={GUIDED_PATHS}
+          cheatSheetCategories={CHEAT_SHEET_CATEGORIES}
+          cheatSheetEntries={CHEAT_SHEET_ENTRIES}
           onStartGuidedPath={startGuidedPath}
-          onStartSession={() => startSessionWithTopic(selectedTopic)}
+          onStartSession={(override) =>
+            startSessionWithTopic(
+              override?.topic !== undefined ? override.topic : selectedTopic,
+              undefined,
+              null,
+              override?.difficulty,
+              override?.combinedHardMode
+            )
+          }
+          onStartMistakes={startMistakesSession}
+          onToggleTravelMode={handleToggleTravelMode}
+          onQuickExportBackup={handleQuickExportBackup}
           onOpenImport={() => setShowImport(true)}
           onOpenBackup={() => setShowBackup(true)}
           isOffline={isOffline}
@@ -274,9 +335,10 @@ export function App() {
           subtopics={activeSessionSubtopics}
           totalTopicCount={activeTopicCardCount}
           onSelectSubtopic={handleSwitchSubtopic}
-          sessionTitle={activeGuidedPath?.title}
+          sessionTitle={activeGuidedPath?.title ?? sessionTitleOverride}
           isGuidedPath={activeGuidedPath !== null}
           guidedPaths={GUIDED_PATHS}
+          progressMap={progressMap}
           onJumpToGuidedPath={startGuidedPath}
           onCardReviewed={handleCardReviewed}
           onComplete={handleSessionComplete}
