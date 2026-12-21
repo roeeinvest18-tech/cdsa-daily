@@ -33,7 +33,7 @@ export const NETWORK_LINUX_SOC_CARDS: Card[] = [
     question: 'Zeek: http.log',
     answer: 'לוג בקשות HTTP: שיטות (GET/POST), User-Agents, URIs וקודי תשובה',
     explanation:
-      'חיוני לבדיקת ניסיונות ניצול אפליקציית ווב (Web Shell / SQLi), זיהוי הורדת Payloads, ואימות האם הבקשה הצליחה (קוד 200 לעומת 404).',
+      'חיוני לבדיקת ניסיונות ניצול אפליקציית ווב (Web Shell / SQLi) וזיהוי הורדת Payloads. שים לב: קוד HTTP 200 לבדו אינו מוכיח שהניצול הצליח — צריך לבדוק את תוכן/גודל התגובה, לוגי השרת וטלמטריית הקצה.',
   },
   {
     id: 'fc-zeek-ssl',

@@ -499,7 +499,7 @@ export const AD_AUTH_NET_EXPANSION_CARDS: Card[] = [
     question: 'File Creation מול File Execution ו-Payload Delivery',
     answer: 'קיום קובץ ב-Downloads או ProgramData מוכיח יצירה בלבד — לא שהוא הורץ או הופעל',
     explanation:
-      'להוכחת הרצה נדרשת ראיה נפרדת כגון Sysmon 1, Event 4688, Prefetch, Amcache או AppCompatCache (Shimcache).',
+      'להוכחת הרצה נדרשת ראיה ישירה כגון Sysmon 1, Event 4688 או Prefetch. ממצאי Amcache ו-Shimcache לבדם אינם מוכיחים בהכרח שהקובץ הורץ בפועל.',
   },
   {
     id: 'dfirx-ads-motw',

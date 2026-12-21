@@ -30,7 +30,7 @@ export const DFIR_FORENSICS_CARDS: Card[] = [
     question: 'Shimcache / Amcache (Amcache.hve)',
     answer: 'ארטיפקטים לזיהוי קבצי הרצה שנצפו או הורצו ושמירת SHA1 Hash',
     explanation:
-      'Shimcache (ב-SYSTEM Hive) מתעד קבצים שנצפו במערכת וזמן שינוי, ואילו Amcache.hve שומר נתיב מלא, גודל קובץ וערך SHA1 המאפשר בדיקה מול VirusTotal.',
+      'Shimcache (ב-SYSTEM Hive) מתעד קבצים שנצפו על ידי מנגנון AppCompat ואינו מוכיח לבדו הרצה. Amcache.hve שומר נתיב מלא, גודל קובץ וערך SHA1 של קבצים שנצפו/הותקנו — וגם הוא אינו מוכיח לבדו שהקובץ הורץ.',
   },
   {
     id: 'fc-dfir-srum',
@@ -39,7 +39,7 @@ export const DFIR_FORENSICS_CARDS: Card[] = [
     question: 'SRUM (C:\\Windows\\System32\\SRU\\SRUDB.dat)',
     answer: 'מסד נתונים המתעד שימוש ברשת ובמשאבים לפי אפליקציה',
     explanation:
-      'שומר היסטוריה של עד 30 יום המראה כמה נפח תעבורה (Bytes Sent/Received) צרכה כל תוכנה ואיזה משתמש הריץ אותה — קריטי להוכחת הוצאת מידע (Exfiltration).',
+      'שומר היסטוריה של עד 30 יום המראה נפח תעבורה (Bytes Sent/Received) לפי תוכנה ומשתמש. שים לב: נפח תעבורה גבוה ב-SRUM לבדו אינו מוכיח גניבת מידע (Exfiltration) — צריך להצליב מול יעד החיבור, תהליך ולוגי רשת/קבצים.',
   },
   {
     id: 'fc-dfir-userassist',

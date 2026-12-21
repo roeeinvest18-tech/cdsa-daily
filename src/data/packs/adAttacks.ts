@@ -79,7 +79,7 @@ export const AD_ATTACKS_CARDS: Card[] = [
     question: 'Kerberoasting',
     answer: 'שליפת כרטיסי TGS עם הצפנת RC4 לפיצוח סיסמאות שירות אופליין',
     explanation:
-      'מזוהה דרך Event ID 4769 כאשר מתבקש Service Ticket עם הצפנה חלשה Ticket_Encryption_Type=0x17 (RC4) עבור חשבון שירות (SPN) שאינו חשבון מכונה (לא מסתיים ב-$).',
+      'מזוהה ב-Event ID 4769 עם Ticket_Encryption_Type=0x17 (RC4) עבור חשבון שירות (SPN) שאינו חשבון מכונה (לא מסתיים ב-$). שים לב: 4769 עם RC4 לבדו אינו מוכיח Kerberoasting — צריך לבדוק חריגה (burst) מול שירותים לגיטימיים ישנים.',
   },
   {
     id: 'fc-ad-asrep',
@@ -106,7 +106,7 @@ export const AD_ATTACKS_CARDS: Card[] = [
     question: 'DCSync Attack',
     answer: 'התחזות ל-Domain Controller ושליפת כל ה-Hashes מה-NTDS.dit',
     explanation:
-      'מזוהה ב-Event ID 4662 על ה-DC: גישה לאובייקט Domain-DNS עם Access Mask 0x100 והרשאות Replication מיוחדות (GUIDs 1131f6aa / 1131f6ad) מחשבון שאינו DC.',
+      'מזוהה ב-Event ID 4662 על ה-DC: גישה לאובייקט Domain-DNS עם Access Mask 0x100 וזכויות Replication (GUIDs 1131f6aa / 1131f6ad / 89e95b76). שים לב: Event 4662 לבדו אינו מוכיח DCSync או גניבת Hashes — חובה לאמת שהמקור אינו DC ולהצליב עם 4624/רשת.',
   },
   {
     id: 'fc-ad-spray',

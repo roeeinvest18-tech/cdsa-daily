@@ -45,6 +45,9 @@ export function findGuidedPathForCard(
     'Detection Engineering': 'path-splunk-kql-hunt',
     'SOC Interview Prep': 'path-interview-master',
     'SOC Workflow & Reporting': 'path-timeline-methodology',
+    'Web Attacks': 'path-network-linux',
+    'Malware Analysis': 'path-phishing-to-c2',
+    'Threat Intelligence': 'path-splunk-kql-hunt',
   };
 
   const targetId = topicMap[card.topic];

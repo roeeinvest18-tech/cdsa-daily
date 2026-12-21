@@ -152,8 +152,8 @@ describe('SRS scheduler', () => {
 });
 
 describe('Starter Pack completeness & Hebrew explanations', () => {
-  it('every card in STARTER_PACK has unique ID, Hebrew explanation, covers all 13 topics, and valid Event Code 4624 flashcard', () => {
-    expect(STARTER_PACK.cards.length).toBe(495);
+  it('every card in STARTER_PACK has unique ID, Hebrew explanation, covers all 16 topics, and valid Event Code 4624 flashcard', () => {
+    expect(STARTER_PACK.cards.length).toBe(578);
     const seenIds = new Set<string>();
     for (const card of STARTER_PACK.cards) {
       expect(seenIds.has(card.id)).toBe(false);

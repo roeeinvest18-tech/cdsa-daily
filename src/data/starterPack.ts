@@ -16,6 +16,8 @@ import { SPL_METHODOLOGY_EXPANSION_CARDS } from './packs/splMethodologyExpansion
 import { TRIP_EXPANSION_50_CARDS } from './packs/tripExpansion50';
 import { INCIDENT2_ADDITIONS_CARDS } from './packs/incident2Additions';
 import { SINGLE_CONCEPT_EASY_CARDS } from './packs/singleConceptEasy';
+import { PRE_TRIP_NEW_CATEGORIES_CARDS } from './packs/preTripNewCategories';
+import { PRE_TRIP_EXISTING_EXPANSIONS_CARDS } from './packs/preTripExistingExpansions';
 
 export const STARTER_PACK: CardPack = {
   pack_id: STARTER_PACK_VERSION,
@@ -36,6 +38,8 @@ export const STARTER_PACK: CardPack = {
     ...TRIP_EXPANSION_50_CARDS,
     ...INCIDENT2_ADDITIONS_CARDS,
     ...SINGLE_CONCEPT_EASY_CARDS,
+    ...PRE_TRIP_NEW_CATEGORIES_CARDS,
+    ...PRE_TRIP_EXISTING_EXPANSIONS_CARDS,
     ...LEVELED_FLASHCARDS,
     ...EXTRA_MCQ_CARDS,
   ],
