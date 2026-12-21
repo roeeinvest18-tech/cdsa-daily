@@ -508,6 +508,7 @@ export const WINDOWS_EVENTS_CARDS: Card[] = [
   {
     id: 'fc-sysmon-19-21',
     topic: TOPIC,
+    difficulty: 'medium',
     type: 'flashcard',
     question: 'Sysmon Event IDs 19 / 20 / 21',
     answer: 'ניטור התמדה מבוססת WMI (WMI Event Subscriptions)',

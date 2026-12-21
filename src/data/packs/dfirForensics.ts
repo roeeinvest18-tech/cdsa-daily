@@ -25,6 +25,7 @@ export const DFIR_FORENSICS_CARDS: Card[] = [
   {
     id: 'fc-dfir-shim-amcache',
     topic: TOPIC,
+    difficulty: 'medium',
     type: 'flashcard',
     question: 'Shimcache / Amcache (Amcache.hve)',
     answer: 'ארטיפקטים לזיהוי קבצי הרצה שנצפו או הורצו ושמירת SHA1 Hash',
@@ -52,6 +53,7 @@ export const DFIR_FORENSICS_CARDS: Card[] = [
   {
     id: 'fc-dfir-lnk-recent',
     topic: TOPIC,
+    difficulty: 'medium',
     type: 'flashcard',
     question: 'LNK / Jump Lists (תיקיית Recent)',
     answer: 'קיצורי דרך המוכיחים אילו מסמכים או קבצים המשתמש פתח לאחרונה',
@@ -72,6 +74,7 @@ export const DFIR_FORENSICS_CARDS: Card[] = [
   {
     id: 'fc-dfir-runkeys',
     topic: TOPIC,
+    difficulty: 'medium',
     type: 'flashcard',
     question: 'Registry Run & RunOnce Keys',
     answer: 'מפתחות Registry להרצה אוטומטית של תוכנות בעליית המשתמש או המערכת',

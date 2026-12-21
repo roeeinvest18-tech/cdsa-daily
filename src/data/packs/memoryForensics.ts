@@ -150,7 +150,7 @@ export const MEMORY_FORENSICS_CARDS: Card[] = [
     id: 'mem-strings-ascii-unicode',
     topic: 'Memory Forensics & Volatility 3',
     subtopic: 'ניתוח סטטי ומחרוזות',
-    difficulty: 'easy',
+    difficulty: 'medium',
     type: 'flashcard',
     question: 'ASCII מול Unicode (UTF-16LE) בחילוץ מחרוזות (strings)',
     answer: 'ASCII משתמש בבית אחד לתו, ו-Windows שומרת מחרוזות רבות ב-UTF-16LE (שני בתים לתו)',

@@ -17,6 +17,7 @@ import {
   Lock,
   Unlock,
   Check,
+  RefreshCw,
 } from 'lucide-react';
 import {
   DEFAULT_TOPICS,
@@ -92,6 +93,44 @@ export const Dashboard: React.FC<DashboardProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<DashboardTab>('daily');
   const [exportToast, setExportToast] = useState(false);
+  const [refreshState, setRefreshState] = useState<
+    'idle' | 'checking' | 'offline'
+  >('idle');
+
+  const handleRefreshApp = async () => {
+    if (refreshState === 'checking') return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setRefreshState('offline');
+      window.setTimeout(() => setRefreshState('idle'), 2200);
+      return;
+    }
+    setRefreshState('checking');
+    try {
+      // Clear only HTTP Cache Storage (never IndexedDB or localStorage progress)
+      if (typeof caches !== 'undefined') {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((key) => caches.delete(key)));
+      }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(
+          regs.map(async (reg) => {
+            try {
+              await reg.update();
+              if (reg.waiting) {
+                reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+              }
+            } catch {
+              // ignore individual update failure
+            }
+          })
+        );
+      }
+    } catch {
+      // proceed to reload anyway
+    }
+    window.location.reload();
+  };
 
   const masteryPct = useMemo(
     () => computeMasteryPercent(cards, progressMap),
@@ -321,6 +360,27 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </nav>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            dir="rtl"
+            onClick={() => void handleRefreshApp()}
+            disabled={refreshState === 'checking'}
+            aria-label="רענן ובדוק עדכונים"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#19C3D6]/45 bg-[#11294B] px-3 py-1.5 text-xs font-bold text-[#19C3D6] transition active:scale-95 disabled:opacity-60"
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 shrink-0 ${
+                refreshState === 'checking' ? 'animate-spin' : ''
+              }`}
+            />
+            <span>
+              {refreshState === 'checking'
+                ? 'מעדכן...'
+                : refreshState === 'offline'
+                  ? 'אין רשת'
+                  : 'רענן'}
+            </span>
+          </button>
           {isOffline ? (
             <span className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-300">
               <WifiOff className="h-3.5 w-3.5" />

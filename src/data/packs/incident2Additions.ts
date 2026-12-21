@@ -81,7 +81,7 @@ export const INCIDENT2_ADDITIONS_CARDS: Card[] = [
     subtopic: 'שעונים, UTC ו-Clock Skew',
     difficulty: 'easy',
     type: 'flashcard',
-    question: 'Splunk _indextime (מול _time ו-UtcTime)',
+    question: 'Splunk _indextime',
     answer: 'שדה פנימי נסתר המציין מתי האירוע נכתב בפועל לאינדקס ב-Splunk (ב-epoch)',
     explanation:
       'לפי תיעוד Splunk, `_time` הוא חותמת הזמן שפוענחה מהאירוע עצמו (מוצג כברירת מחדל ומוזן ב-Time Picker), בעוד ש-`_indextime` נקבע אוטומטית על ידי ה-Indexer בעת הכתיבה לדיסק. פער גדול (`_indextime - _time`) מצביע על עיכוב הזרמה (ingestion lag) או טעינה היסטורית.',
@@ -132,7 +132,7 @@ export const INCIDENT2_ADDITIONS_CARDS: Card[] = [
     subtopic: 'מתודולוגיה ודוח CDSA',
     difficulty: 'easy',
     type: 'flashcard',
-    question: 'Attribution (שיוך פעולה לאדם מול חשבון)',
+    question: 'Attribution',
     answer: 'זהות חשבון שביצע פעולה אינה מוכיחה לבדה את זהות האדם הפיזי מאחוריו',
     explanation:
       'חשבון משתמש עלול להיות משותף, פרוץ, בשימוש באמצעות Delegate/Explicit Credentials (4648) או מופעל על ידי אוטומציה. לכן בדוח SOC משייכים פעולה לחשבון ולמכונה שנצפו, ומפרידים זאת מהשאלה מי האדם שפעל בפועל.',

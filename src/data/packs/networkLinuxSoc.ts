@@ -187,6 +187,7 @@ export const NETWORK_LINUX_SOC_CARDS: Card[] = [
   {
     id: 'fc-linux-authlog',
     topic: LINUX_TOPIC,
+    difficulty: 'medium',
     type: 'flashcard',
     question: '/var/log/auth.log & /var/log/secure',
     answer: 'לוגי אימות: ניסיונות התחברות SSH, שימוש ב-sudo/su ויצירת משתמשים',
@@ -196,6 +197,7 @@ export const NETWORK_LINUX_SOC_CARDS: Card[] = [
   {
     id: 'fc-linux-syslog',
     topic: LINUX_TOPIC,
+    difficulty: 'medium',
     type: 'flashcard',
     question: '/var/log/syslog & /var/log/messages',
     answer: 'לוגי מערכת כלליים לאיתור שירותים שקרסו או הופעלו',
@@ -205,6 +207,7 @@ export const NETWORK_LINUX_SOC_CARDS: Card[] = [
   {
     id: 'fc-linux-weblog',
     topic: LINUX_TOPIC,
+    difficulty: 'medium',
     type: 'flashcard',
     question: '/var/log/apache2/access.log & nginx/access.log',
     answer: 'לוגי שרת ווב לאיתור סריקות, ניצול חולשות וקריאות ל-Web Shell',
@@ -214,6 +217,7 @@ export const NETWORK_LINUX_SOC_CARDS: Card[] = [
   {
     id: 'fc-linux-passwd-sudoers',
     topic: LINUX_TOPIC,
+    difficulty: 'medium',
     type: 'flashcard',
     question: '/etc/passwd, /etc/shadow & /etc/sudoers',
     answer: 'קבצי ניהול משתמשים, סיסמאות והרשאות sudo בלינוקס',
@@ -223,6 +227,7 @@ export const NETWORK_LINUX_SOC_CARDS: Card[] = [
   {
     id: 'fc-linux-cron',
     topic: LINUX_TOPIC,
+    difficulty: 'medium',
     type: 'flashcard',
     question: '/etc/crontab & /var/spool/cron/crontabs/',
     answer: 'משימות מתוזמנות (Cron Jobs) ברמת מערכת ומשתמש — Persistence',
@@ -250,6 +255,7 @@ export const NETWORK_LINUX_SOC_CARDS: Card[] = [
   {
     id: 'fc-linux-bashrc',
     topic: LINUX_TOPIC,
+    difficulty: 'medium',
     type: 'flashcard',
     question: '~/.bashrc & ~/.profile',
     answer: 'סקריפטים המופעלים אוטומטית בעת התחברות המשתמש ל-Shell',
@@ -386,6 +392,7 @@ export const NETWORK_LINUX_SOC_CARDS: Card[] = [
   {
     id: 'fc-soc-tp-fp',
     topic: SOC_TOPIC,
+    difficulty: 'medium',
     type: 'flashcard',
     question: 'True Positive (TP) מול False Positive (FP)',
     answer: 'הכרעה בשלב Validate בין אירוע אבטחה אמיתי להתראת שווא',

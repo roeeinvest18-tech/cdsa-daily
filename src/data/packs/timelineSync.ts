@@ -6,7 +6,7 @@ export const TIMELINE_SYNC_CARDS: Card[] = [
     id: 'tl-utc-normalization',
     topic: 'Timeline & Time Sync',
     subtopic: 'שעונים, UTC ו-Clock Skew',
-    difficulty: 'easy',
+    difficulty: 'medium',
     type: 'flashcard',
     question: 'UTC Timestamps ו-Timestamp Normalization',
     answer: 'המרת כל חותמות הזמן מלוגים ותחנות שונות לסטנדרט אחיד (UTC) כדי להרכיב ציר זמן אמין',

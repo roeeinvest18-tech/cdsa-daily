@@ -6,6 +6,7 @@ export const INTERVIEW_PREP_CARDS: Card[] = [
   {
     id: 'int-siem-edr-soar',
     topic: TOPIC,
+    difficulty: 'medium',
     type: 'flashcard',
     question: 'שאלת ריאיון: מה ההבדל בין SIEM, EDR ו-SOAR?',
     answer: 'SIEM אוסף ומצליב לוגים, EDR מגן ומנטר תחנות קצה, ו-SOAR מריץ אוטומציה לתגובה',
@@ -24,6 +25,7 @@ export const INTERVIEW_PREP_CARDS: Card[] = [
   {
     id: 'int-encode-encrypt-hash',
     topic: TOPIC,
+    difficulty: 'medium',
     type: 'flashcard',
     question: 'שאלת ריאיון: מה ההבדל בין Encoding, Encryption ו-Hashing?',
     answer: 'Encoding להמרת פורמט ללא סוד, Encryption להצפנה הפיכה עם מפתח, ו-Hashing חד-כיווני',
@@ -33,6 +35,7 @@ export const INTERVIEW_PREP_CARDS: Card[] = [
   {
     id: 'int-symmetric-asymmetric',
     topic: TOPIC,
+    difficulty: 'medium',
     type: 'flashcard',
     question: 'שאלת ריאיון: הצפנה סימטרית מול א-סימטרית — ואיך זה עובד ב-HTTPS?',
     answer: 'סימטרית מהירה עם מפתח משותף אחד; א-סימטרית משתמשת בזוג מפתחות (ציבורי ופרטי)',
@@ -42,6 +45,7 @@ export const INTERVIEW_PREP_CARDS: Card[] = [
   {
     id: 'int-vuln-threat-risk',
     topic: TOPIC,
+    difficulty: 'medium',
     type: 'flashcard',
     question: 'שאלת ריאיון: מה ההבדל בין Vulnerability, Threat ו-Risk?',
     answer: 'Vulnerability היא החולשה, Threat הוא התוקף שמנצל אותה, ו-Risk הוא הסיכון המשולב',
@@ -60,6 +64,7 @@ export const INTERVIEW_PREP_CARDS: Card[] = [
   {
     id: 'int-ir-lifecycle',
     topic: TOPIC,
+    difficulty: 'medium',
     type: 'flashcard',
     question: 'שאלת ריאיון: מהם 6 שלבי הטיפול באירוע אבטחה (NIST / PICERL)?',
     answer: 'Preparation ← Identification ← Containment ← Eradication ← Recovery ← Lessons Learned',
