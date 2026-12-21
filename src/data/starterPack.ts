@@ -14,6 +14,7 @@ import { MITRE_DETECTION_CARDS } from './packs/mitreDetection';
 import { AD_AUTH_NET_EXPANSION_CARDS } from './packs/adAuthNetworkExpansion';
 import { SPL_METHODOLOGY_EXPANSION_CARDS } from './packs/splMethodologyExpansion';
 import { TRIP_EXPANSION_50_CARDS } from './packs/tripExpansion50';
+import { INCIDENT2_ADDITIONS_CARDS } from './packs/incident2Additions';
 
 export const STARTER_PACK: CardPack = {
   pack_id: STARTER_PACK_VERSION,
@@ -32,6 +33,7 @@ export const STARTER_PACK: CardPack = {
     ...AD_AUTH_NET_EXPANSION_CARDS,
     ...SPL_METHODOLOGY_EXPANSION_CARDS,
     ...TRIP_EXPANSION_50_CARDS,
+    ...INCIDENT2_ADDITIONS_CARDS,
     ...LEVELED_FLASHCARDS,
     ...EXTRA_MCQ_CARDS,
   ],

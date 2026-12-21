@@ -184,7 +184,7 @@ export const AD_ATTACKS_CARDS: Card[] = [
     question:
       'איזו תבנית ב-Event ID 4662 על Domain Controller מצביעה על מתקפת DCSync (שליפת Hashes מה-NTDS)?',
     code_snippet:
-      'EventCode=4662 Properties="*1131f6aa-9c0e-11d1-a7f3-00c04fb9603f*"',
+      'EventCode=4662 Properties="*1131f6aa-9c07-11d1-f79f-00c04fc2dcd2*"',
     options: [
       'בקשת Replication Directory Changes מחשבון שאינו DC',
       'יצירת חשבון משתמש חדש בתוך OU של חשבונות אורחים',
