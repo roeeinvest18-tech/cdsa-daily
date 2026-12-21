@@ -152,6 +152,10 @@ export function validatePackJson(
         difficulty: isNonEmptyString(c.difficulty)
           ? (c.difficulty as DifficultyLevel)
           : undefined,
+        isCombinedScenario:
+          typeof c.isCombinedScenario === 'boolean'
+            ? c.isCombinedScenario
+            : undefined,
         type: c.type as CardType,
         question: (c.question as string).trim(),
         code_snippet: isNonEmptyString(c.code_snippet) ? c.code_snippet : undefined,
@@ -233,5 +237,37 @@ export function validateBackupJson(
     return { ok: false, error: 'Backup is missing "stats" object.' };
   }
 
-  return { ok: true, backup: parsed as BackupPayload };
+  const rawBackup = parsed as BackupPayload;
+  const normalizedProgress = rawBackup.progress.map((item) => ({
+    ...item,
+    inMistakesQueue:
+      typeof item.inMistakesQueue === 'boolean'
+        ? item.inMistakesQueue
+        : undefined,
+    mistakeStreak:
+      typeof item.mistakeStreak === 'number' ? item.mistakeStreak : undefined,
+  }));
+  const normalizedStats = {
+    ...rawBackup.stats,
+    shabbatProtectionEnabled:
+      typeof rawBackup.stats.shabbatProtectionEnabled === 'boolean'
+        ? rawBackup.stats.shabbatProtectionEnabled
+        : undefined,
+    travelModeEnabled:
+      typeof rawBackup.stats.travelModeEnabled === 'boolean'
+        ? rawBackup.stats.travelModeEnabled
+        : undefined,
+    protectedDates: Array.isArray(rawBackup.stats.protectedDates)
+      ? rawBackup.stats.protectedDates.filter((d) => typeof d === 'string')
+      : undefined,
+  };
+
+  return {
+    ok: true,
+    backup: {
+      ...rawBackup,
+      progress: normalizedProgress,
+      stats: normalizedStats,
+    },
+  };
 }

@@ -13,6 +13,9 @@ import { TIMELINE_SYNC_CARDS } from './packs/timelineSync';
 import { MITRE_DETECTION_CARDS } from './packs/mitreDetection';
 import { AD_AUTH_NET_EXPANSION_CARDS } from './packs/adAuthNetworkExpansion';
 import { SPL_METHODOLOGY_EXPANSION_CARDS } from './packs/splMethodologyExpansion';
+import { TRIP_EXPANSION_50_CARDS } from './packs/tripExpansion50';
+import { INCIDENT2_ADDITIONS_CARDS } from './packs/incident2Additions';
+import { SINGLE_CONCEPT_EASY_CARDS } from './packs/singleConceptEasy';
 
 export const STARTER_PACK: CardPack = {
   pack_id: STARTER_PACK_VERSION,
@@ -30,6 +33,9 @@ export const STARTER_PACK: CardPack = {
     ...MITRE_DETECTION_CARDS,
     ...AD_AUTH_NET_EXPANSION_CARDS,
     ...SPL_METHODOLOGY_EXPANSION_CARDS,
+    ...TRIP_EXPANSION_50_CARDS,
+    ...INCIDENT2_ADDITIONS_CARDS,
+    ...SINGLE_CONCEPT_EASY_CARDS,
     ...LEVELED_FLASHCARDS,
     ...EXTRA_MCQ_CARDS,
   ],

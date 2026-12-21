@@ -8,7 +8,7 @@ export const AD_ATTACKS_CARDS: Card[] = [
     id: 'fc-ad-easy-ad-dc',
     topic: TOPIC,
     subtopic: 'Kerberos (Kerberoasting & AS-REP)',
-    difficulty: 'easy',
+    difficulty: 'medium',
     type: 'flashcard',
     question: 'Active Directory (AD) & Domain Controller (DC)',
     answer: 'מסד נתוני הזהויות בארגון Windows והשרת שאוכף התחברות והרשאות',
@@ -41,7 +41,7 @@ export const AD_ATTACKS_CARDS: Card[] = [
     id: 'fc-ad-easy-tgs-spn',
     topic: TOPIC,
     subtopic: 'Kerberos (Kerberoasting & AS-REP)',
-    difficulty: 'easy',
+    difficulty: 'medium',
     type: 'flashcard',
     question: 'TGS (Service Ticket) & SPN',
     answer: 'כרטיס גישה ספציפי לשירות יעד (כגון SQL), המזוהה לפי שם רשום בשם SPN',
@@ -129,6 +129,7 @@ export const AD_ATTACKS_CARDS: Card[] = [
   {
     id: 'fc-ad-gpo-enum',
     topic: TOPIC,
+    difficulty: 'medium',
     type: 'flashcard',
     question: 'GPO Abuse & AD Enumeration (BloodHound)',
     answer: 'סריקת הדומיין ושינוי אובייקטים או מדיניות קבוצתית להשתלטות',
@@ -184,7 +185,7 @@ export const AD_ATTACKS_CARDS: Card[] = [
     question:
       'איזו תבנית ב-Event ID 4662 על Domain Controller מצביעה על מתקפת DCSync (שליפת Hashes מה-NTDS)?',
     code_snippet:
-      'EventCode=4662 Properties="*1131f6aa-9c0e-11d1-a7f3-00c04fb9603f*"',
+      'EventCode=4662 Properties="*1131f6aa-9c07-11d1-f79f-00c04fc2dcd2*"',
     options: [
       'בקשת Replication Directory Changes מחשבון שאינו DC',
       'יצירת חשבון משתמש חדש בתוך OU של חשבונות אורחים',

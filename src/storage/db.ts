@@ -14,6 +14,7 @@ const LS_CARDS_KEY = 'cdsa_daily_cards_v1';
 const LS_PROGRESS_KEY = 'cdsa_daily_progress_v1';
 const LS_STATS_KEY = 'cdsa_daily_stats_v1';
 const LS_STARTER_VERSION_KEY = 'cdsa_daily_starter_ver_v1';
+const LS_MISTAKES_KEY = 'cdsa_daily_mistakes_v1';
 
 let dbPromise: Promise<IDBDatabase | null> | null = null;
 
@@ -149,6 +150,21 @@ export async function getAllProgress(): Promise<Record<string, CardProgress>> {
   return map;
 }
 
+function syncMistakesQueueToLocalStorage(items: CardProgress[]): void {
+  const ids = items
+    .filter((p) =>
+      typeof p.inMistakesQueue === 'boolean'
+        ? p.inMistakesQueue
+        : p.lapses > 0 && p.reps < 2
+    )
+    .map((p) => p.cardId);
+  lsWriteJson(LS_MISTAKES_KEY, ids);
+}
+
+export function getMistakesQueueIds(): string[] {
+  return lsReadJson<string[]>(LS_MISTAKES_KEY, []);
+}
+
 export async function saveProgress(progress: CardProgress): Promise<void> {
   const db = await openDb();
   if (db) {
@@ -161,7 +177,9 @@ export async function saveProgress(progress: CardProgress): Promise<void> {
   const existing = lsReadJson<CardProgress[]>(LS_PROGRESS_KEY, []);
   const map = new Map<string, CardProgress>(existing.map((p) => [p.cardId, p]));
   map.set(progress.cardId, progress);
-  lsWriteJson(LS_PROGRESS_KEY, Array.from(map.values()));
+  const all = Array.from(map.values());
+  lsWriteJson(LS_PROGRESS_KEY, all);
+  syncMistakesQueueToLocalStorage(all);
 }
 
 export async function getStats(): Promise<UserStats> {
@@ -324,7 +342,9 @@ export async function importFullBackup(backup: BackupPayload): Promise<{
   for (const p of backup.progress) {
     pMap.set(p.cardId, p);
   }
-  lsWriteJson(LS_PROGRESS_KEY, Array.from(pMap.values()));
+  const allProgress = Array.from(pMap.values());
+  lsWriteJson(LS_PROGRESS_KEY, allProgress);
+  syncMistakesQueueToLocalStorage(allProgress);
 
   const normalizedStats = normalizeStatsForToday(backup.stats, getLocalDateString());
   await saveStats(normalizedStats);

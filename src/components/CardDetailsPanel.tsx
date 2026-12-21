@@ -1,6 +1,7 @@
 import React from 'react';
 import { BookOpenCheck, ChevronDown, ChevronUp } from 'lucide-react';
 import type { CardDetails } from '../types';
+import { BidiText } from './BidiText';
 
 interface CardDetailsPanelProps {
   details: CardDetails;
@@ -49,19 +50,19 @@ export const CardDetailsPanel: React.FC<CardDetailsPanelProps> = ({
           {details.definition && (
             <div>
               <span className="font-bold text-cyan-300">הגדרה: </span>
-              <span>{details.definition}</span>
+              <BidiText text={details.definition} />
             </div>
           )}
           {details.howItWorks && (
             <div>
               <span className="font-bold text-cyan-300">איך זה עובד: </span>
-              <span>{details.howItWorks}</span>
+              <BidiText text={details.howItWorks} />
             </div>
           )}
           {details.investigate && (
             <div>
               <span className="font-bold text-emerald-300">זיהוי וחקירה: </span>
-              <span>{details.investigate}</span>
+              <BidiText text={details.investigate} />
             </div>
           )}
           {details.tools && (
@@ -86,7 +87,7 @@ export const CardDetailsPanel: React.FC<CardDetailsPanelProps> = ({
           {details.mistakes && (
             <div>
               <span className="font-bold text-red-300">טעויות נפוצות: </span>
-              <span>{details.mistakes}</span>
+              <BidiText text={details.mistakes} />
             </div>
           )}
           {details.related && details.related.length > 0 && (

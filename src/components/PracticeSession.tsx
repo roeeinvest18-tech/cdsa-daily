@@ -12,13 +12,15 @@ import {
   Compass,
   Menu,
 } from 'lucide-react';
-import type { Card, GuidedPath, Rating } from '../types';
+import type { Card, CardProgress, GuidedPath, Rating } from '../types';
 import { getTextDir } from '../utils/bidi';
 import { getCardSubtopic } from '../utils/subtopics';
 import { DIFFICULTY_META, getCardDifficulty } from '../utils/difficulty';
 import { findGuidedPathForCard } from '../utils/pathMatcher';
+import { isCardInMistakesQueue } from '../engine/srs';
 import { CodeBlock } from './CodeBlock';
 import { CardDetailsPanel } from './CardDetailsPanel';
+import { BidiText } from './BidiText';
 
 interface QueueItem {
   card: Card;
@@ -60,6 +62,7 @@ interface PracticeSessionProps {
   sessionTitle?: string;
   isGuidedPath?: boolean;
   guidedPaths?: GuidedPath[];
+  progressMap?: Record<string, CardProgress>;
   onJumpToGuidedPath?: (path: GuidedPath) => void;
   onCardReviewed: (
     cardId: string,
@@ -89,6 +92,7 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
   sessionTitle,
   isGuidedPath = false,
   guidedPaths = [],
+  progressMap = {},
   onJumpToGuidedPath,
   onCardReviewed,
   onComplete,
@@ -96,6 +100,8 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
 }) => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [swipeDx, setSwipeDx] = useState(0);
+  const swipeStartRef = React.useRef<{ x: number; y: number } | null>(null);
   const [queue, setQueue] = useState<QueueItem[]>(() =>
     initialCards.map((card) => ({ card, isRetry: false }))
   );
@@ -103,6 +109,8 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
 
   useEffect(() => {
     setDetailsOpen(false);
+    setSwipeDx(0);
+    swipeStartRef.current = null;
   }, [cursor]);
   const [stepStates, setStepStates] = useState<Record<number, StepState>>({});
   const [shuffledOptionsByStep, setShuffledOptionsByStep] = useState<
@@ -331,8 +339,57 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
       ? stepState.flashcardHasFlipped || stepState.rated
       : stepState.checkedState !== 'idle');
 
+  const activeProgress = progressMap[card.id];
+  const inMistakesQueue = isCardInMistakesQueue(activeProgress);
+  const mistakeStreak = activeProgress?.mistakeStreak ?? 0;
+
+  const canSwipe =
+    card.type === 'flashcard'
+      ? stepState.flashcardHasFlipped
+      : stepState.checkedState !== 'idle';
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLElement>) => {
+    if (!canSwipe || e.touches.length !== 1) return;
+    swipeStartRef.current = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY,
+    };
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLElement>) => {
+    if (!canSwipe || !swipeStartRef.current || e.touches.length !== 1) return;
+    const dx = e.touches[0].clientX - swipeStartRef.current.x;
+    const dy = e.touches[0].clientY - swipeStartRef.current.y;
+    if (Math.abs(dx) < Math.abs(dy) * 1.4) {
+      return;
+    }
+    setSwipeDx(Math.max(-130, Math.min(130, dx)));
+  };
+
+  const handleTouchEnd = () => {
+    if (!canSwipe || !swipeStartRef.current) return;
+    const dx = swipeDx;
+    swipeStartRef.current = null;
+    setSwipeDx(0);
+
+    if (dx > 72) {
+      if (card.type === 'flashcard') {
+        handleRateFlashcard('good');
+      } else {
+        handleNext();
+      }
+    } else if (dx < -72) {
+      if (card.type === 'flashcard') {
+        handleRateFlashcard('again');
+      } else {
+        const { nextMissed, nextTopicMistakes } = recordOutcome('again', false);
+        advanceQueue(true, nextMissed, nextTopicMistakes);
+      }
+    }
+  };
+
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pt-safe pb-safe">
+    <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col overflow-x-clip px-4 pt-safe pb-safe lg:max-w-2xl">
       {/* Top Progress Header */}
       <header className="flex items-center gap-2.5 py-3">
         <button
@@ -403,10 +460,18 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
             type="button"
             dir="rtl"
             onClick={() => setDrawerOpen(true)}
-            className="rounded-lg border border-[#19C3D6]/40 bg-[#19C3D6]/10 px-2.5 py-1 text-[11px] font-semibold text-cyan-200 transition active:scale-95"
+            className="min-h-[44px] rounded-lg border border-[#19C3D6]/40 bg-[#19C3D6]/10 px-3 py-2 text-xs font-semibold text-cyan-200 transition active:scale-95"
           >
             {subtopicFilter ? subtopicFilter : currentSubtopic}
           </button>
+        )}
+        {inMistakesQueue && (
+          <span
+            dir="rtl"
+            className="inline-flex items-center gap-1 rounded-lg border border-[#EF4444]/50 bg-[#EF4444]/15 px-2.5 py-1 text-[11px] font-bold text-red-200"
+          >
+            תור טעויות · {mistakeStreak}/2 לניקוי
+          </span>
         )}
         {currentItem.isRetry && (
           <span className="inline-flex items-center gap-1 rounded-lg border border-amber-400/40 bg-amber-500/15 px-2.5 py-1 text-[11px] font-semibold text-amber-300">
@@ -416,15 +481,46 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
         )}
       </div>
 
-      {/* Main Card Surface */}
-      <main className="mt-3 flex flex-1 flex-col">
+      {/* Main Card Surface (with One-Handed Swipe Support) */}
+      <main
+        className="relative mt-3 flex flex-1 flex-col"
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={handleTouchEnd}
+      >
+        {canSwipe && Math.abs(swipeDx) > 20 && (
+          <div
+            className={`pointer-events-none absolute inset-x-0 top-2 z-20 mx-auto w-fit rounded-full border px-4 py-1.5 text-xs font-extrabold shadow-lg ${
+              swipeDx > 0
+                ? 'border-[#10B981] bg-[#10B981]/25 text-emerald-100'
+                : 'border-[#EF4444] bg-[#EF4444]/25 text-red-100'
+            }`}
+          >
+            {swipeDx > 0 ? 'ידעתי ✓' : 'לחזרה ↺'}
+          </div>
+        )}
+        <div
+          className="flex min-w-0 flex-1 flex-col"
+          style={
+            swipeDx !== 0
+              ? {
+                  transform: `translateX(${swipeDx * 0.35}px) rotate(${swipeDx * 0.025}deg)`,
+                  transition: 'none',
+                }
+              : {
+                  transform: 'translateX(0px) rotate(0deg)',
+                  transition: 'transform 0.2s ease-out',
+                }
+          }
+        >
         {card.type !== 'flashcard' && (
           <div className="rounded-2xl border border-slate-700/60 bg-[#11294B] p-4 shadow-lg">
             <p
               dir={getTextDir(card.question)}
               className="text-base font-semibold leading-relaxed text-white"
             >
-              {card.question}
+              <BidiText text={card.question} />
             </p>
 
             {card.code_snippet && (
@@ -475,7 +571,9 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
                   dir={getTextDir(option)}
                   className={`flex min-h-[54px] w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-start text-sm font-medium transition active:scale-[0.99] ${cardClasses}`}
                 >
-                  <span className="flex-1 leading-snug">{option}</span>
+                  <span className="flex-1 leading-snug">
+                    <BidiText text={option} />
+                  </span>
                   {stepState.checkedState !== 'idle' && isCorrectOption && (
                     <CheckCircle2 className="h-5 w-5 shrink-0 text-[#10B981]" />
                   )}
@@ -589,17 +687,17 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
                     <RotateCw className="h-4 w-4" />
                   </div>
 
-                  <div className="my-auto py-4 text-center">
+                  <div className="my-auto min-w-0 py-4 text-center">
                     <div
                       dir={getTextDir(card.question)}
-                      className={`font-extrabold tracking-tight text-white ${
+                      className={`max-w-full break-words font-extrabold tracking-tight text-white ${
                         getTextDir(card.question) === 'ltr' &&
                         card.question.length <= 42
-                          ? 'font-mono text-2xl sm:text-3xl'
+                          ? 'font-mono text-xl sm:text-3xl'
                           : 'text-xl leading-relaxed'
                       }`}
                     >
-                      {card.question}
+                      <BidiText text={card.question} />
                     </div>
                     {card.code_snippet && (
                       <div className="mt-3.5 text-left">
@@ -625,7 +723,7 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
 
                   <div className="my-auto py-3">
                     <div className="text-xl font-extrabold leading-snug text-[#19C3D6]">
-                      {card.answer}
+                      <BidiText text={card.answer} />
                     </div>
 
                     <div className="mt-3.5 border-t border-slate-700/70 pt-3">
@@ -633,7 +731,7 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
                         הסבר ומה לבדוק בחקירה:
                       </div>
                       <p className="mt-1 text-sm leading-relaxed text-slate-200">
-                        {card.explanation}
+                        <BidiText text={card.explanation} />
                       </p>
                     </div>
                   </div>
@@ -730,8 +828,12 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
                   מה שבחרת ({chosenAnswer}) וההבדל:
                 </div>
                 <p className="mt-1 leading-relaxed text-slate-200">
-                  {wrongChoiceNote ??
-                    `האפשרות שבחרת מתארת מצב אחר ואינה עונה על התנאים שבשאלה, בעוד התשובה הנכונה מתארת בדיוק את הסימן או המנגנון הנדרש.`}
+                  <BidiText
+                    text={
+                      wrongChoiceNote ??
+                      'האפשרות שבחרת מתארת מצב אחר ואינה עונה על התנאים שבשאלה, בעוד התשובה הנכונה מתארת בדיוק את הסימן או המנגנון הנדרש.'
+                    }
+                  />
                 </p>
               </div>
             )}
@@ -743,7 +845,7 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
                   : 'למה זה חשוב:'}
               </div>
               <p className="mt-1 text-xs leading-relaxed text-slate-200">
-                {card.explanation}
+                <BidiText text={card.explanation} />
               </p>
             </div>
 
@@ -776,7 +878,19 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
           </div>
         )}
 
-        {/* Persistent Previous / Next Navigation Bar */}
+        </div>
+
+        {/* One-Handed Swipe Hint */}
+        {canSwipe && (
+          <p
+            dir="rtl"
+            className="mt-3 text-center text-[11px] font-medium text-slate-400"
+          >
+            החלק ימינה = ידעתי · החלק שמאלה = לחזרה
+          </p>
+        )}
+
+        {/* Persistent Previous / Next Navigation Bar (Thumb Zone) */}
         <div
           dir="rtl"
           className="mt-auto grid grid-cols-2 gap-3 pt-4 pb-2"
@@ -788,7 +902,7 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
             className="flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border border-slate-700/80 bg-[#11294B] px-4 py-3 text-sm font-bold text-slate-200 transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-35"
           >
             <ArrowRight className="h-4 w-4" />
-            <span>חזור לשאלה הקודמת</span>
+            <span>חזור לשאלה</span>
           </button>
 
           <button

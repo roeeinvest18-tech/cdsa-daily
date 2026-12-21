@@ -14,6 +14,7 @@
     margin: 0;
     padding: 0;
     min-height: 100%;
+    overflow-x: clip;
     overscroll-behavior-y: contain;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
@@ -69,11 +70,17 @@
 .flip-scene {
   perspective: 1200px;
   -webkit-perspective: 1200px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .flip-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   transform-style: preserve-3d;
   -webkit-transform-style: preserve-3d;
   transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
@@ -87,6 +94,11 @@
 
 .flip-face {
   grid-area: 1 / 1;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
@@ -94,4 +106,11 @@
 .flip-back {
   transform: rotateY(180deg);
   -webkit-transform: rotateY(180deg);
+}
+
+/* Isolate inline English/command tokens inside Hebrew RTL sentences */
+.bidi-ltr-token {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline;
 }

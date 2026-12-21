@@ -6,7 +6,7 @@ export const TIMELINE_SYNC_CARDS: Card[] = [
     id: 'tl-utc-normalization',
     topic: 'Timeline & Time Sync',
     subtopic: 'שעונים, UTC ו-Clock Skew',
-    difficulty: 'easy',
+    difficulty: 'medium',
     type: 'flashcard',
     question: 'UTC Timestamps ו-Timestamp Normalization',
     answer: 'המרת כל חותמות הזמן מלוגים ותחנות שונות לסטנדרט אחיד (UTC) כדי להרכיב ציר זמן אמין',
@@ -27,9 +27,9 @@ export const TIMELINE_SYNC_CARDS: Card[] = [
     difficulty: 'medium',
     type: 'flashcard',
     question: 'Sysmon UtcTime מול Splunk _time מול Raw Event Timestamp',
-    answer: 'UtcTime הוא זמן היצירה במקור (UTC), _time הוא זמן האינדוקס/הצגה ב-Splunk, וה-Raw הוא הטקסט המקורי',
+    answer: 'UtcTime הוא זמן היצירה במקור (UTC), _time הוא זמן האירוע המפוענח ב-Splunk (לא _indextime), וה-Raw הוא הטקסט המקורי',
     explanation:
-      'כאשר יש פער בין _time ל-UtcTime, לעיתים זו תקלת parsing או עיכוב בהעברת לוגים (ingestion delay) ולא השעה האמיתית שבה האירוע קרה בתחנה.',
+      'לפי תיעוד Splunk, _time נגזר מחותמת הזמן שבאירוע עצמו, בעוד ש-_indextime הוא הזמן שבו האירוע נכתב לאינדקס. פער בין _time ל-UtcTime מעיד לרוב על parsing או אזור זמן, ופער בין _indextime ל-_time מעיד על עיכוב הזרמה (ingestion lag).',
   },
   {
     id: 'tl-clock-skew-vs-display',

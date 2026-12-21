@@ -1,15 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildDailySession,
+  buildMistakesSession,
+  buildProgressiveSession,
   computeMasteryPercent,
+  computeTopicMasterySummaries,
   createInitialStats,
+  getCombinedUnlockStatus,
+  getMistakesCards,
+  isCardInMistakesQueue,
   normalizeStatsForToday,
   scheduleCard,
+  toggleTravelMode,
   updateStatsForAnswer,
 } from '../srs';
 import { validatePackJson } from '../schema';
 import { STARTER_PACK } from '../../data/starterPack';
 import { GUIDED_PATHS } from '../../data/guidedPaths';
+import {
+  CHEAT_SHEET_CATEGORIES,
+  CHEAT_SHEET_ENTRIES,
+} from '../../data/cheatSheet';
 import { hasHebrew } from '../../utils/bidi';
 import { getCardSubtopic, getSubtopicsForTopic } from '../../utils/subtopics';
 import { getCardDifficulty } from '../../utils/difficulty';
@@ -142,7 +153,7 @@ describe('SRS scheduler', () => {
 
 describe('Starter Pack completeness & Hebrew explanations', () => {
   it('every card in STARTER_PACK has unique ID, Hebrew explanation, covers all 13 topics, and valid Event Code 4624 flashcard', () => {
-    expect(STARTER_PACK.cards.length).toBeGreaterThanOrEqual(350);
+    expect(STARTER_PACK.cards.length).toBe(488);
     const seenIds = new Set<string>();
     for (const card of STARTER_PACK.cards) {
       expect(seenIds.has(card.id)).toBe(false);
@@ -343,6 +354,105 @@ describe('Schema validator', () => {
     expect(res.ok).toBe(false);
     if (!res.ok) {
       expect(res.errors.length).toBeGreaterThanOrEqual(2);
+    }
+  });
+});
+
+describe('Trip Upgrade: Progressive engine, Mistakes queue, Shabbat/Travel freeze & Cheat Sheet', () => {
+  it('enforces single-topic-only sessions for easy and medium, and multi-topic for combined hard mode', () => {
+    const easyRes = buildProgressiveSession(STARTER_PACK.cards, {}, {
+      topic: null,
+      difficulty: 'easy',
+      mode: 'all',
+      limit: 10,
+    });
+    expect(easyRes.isCombinedMode).toBe(false);
+    expect(easyRes.resolvedTopic).not.toBeNull();
+    expect(easyRes.cards.length).toBeGreaterThan(0);
+    expect(new Set(easyRes.cards.map((c) => c.topic)).size).toBe(1);
+
+    const medRes = buildProgressiveSession(STARTER_PACK.cards, {}, {
+      topic: 'Active Directory Attacks',
+      difficulty: 'medium',
+      mode: 'all',
+      limit: 10,
+    });
+    expect(medRes.isCombinedMode).toBe(false);
+    expect(medRes.resolvedTopic).toBe('Active Directory Attacks');
+    expect(medRes.cards.every((c) => c.topic === 'Active Directory Attacks')).toBe(true);
+
+    const hardRes = buildProgressiveSession(STARTER_PACK.cards, {}, {
+      topic: null,
+      difficulty: 'hard',
+      mode: 'all',
+      limit: 12,
+      combinedHardMode: true,
+    });
+    expect(hardRes.isCombinedMode).toBe(true);
+    expect(hardRes.cards.length).toBe(12);
+    expect(new Set(hardRes.cards.map((c) => c.topic)).size).toBeGreaterThan(1);
+    expect(hardRes.cards.some((c) => c.isCombinedScenario === true)).toBe(true);
+
+    const summaries = computeTopicMasterySummaries(STARTER_PACK.cards, {});
+    const unlock = getCombinedUnlockStatus(summaries);
+    expect(unlock.isUnlocked).toBe(false);
+    expect(unlock.requiredCount).toBe(3);
+  });
+
+  it('tracks mistakes queue persistently and clears a card only after 2 consecutive correct answers', () => {
+    const cardId = STARTER_PACK.cards[0].id;
+    const miss = scheduleCard(undefined, cardId, 'again', 1_700_000_000_000);
+    expect(isCardInMistakesQueue(miss)).toBe(true);
+    expect(miss.mistakeStreak).toBe(0);
+
+    const map1: Record<string, CardProgress> = { [cardId]: miss };
+    expect(getMistakesCards(STARTER_PACK.cards, map1).map((c) => c.id)).toContain(cardId);
+    expect(buildMistakesSession(STARTER_PACK.cards, map1, 10).length).toBe(1);
+
+    const pass1 = scheduleCard(miss, cardId, 'good', 1_700_000_060_000);
+    expect(isCardInMistakesQueue(pass1)).toBe(true);
+    expect(pass1.mistakeStreak).toBe(1);
+
+    const pass2 = scheduleCard(pass1, cardId, 'good', 1_700_000_120_000);
+    expect(isCardInMistakesQueue(pass2)).toBe(false);
+    expect(pass2.mistakeStreak).toBe(0);
+    expect(getMistakesCards(STARTER_PACK.cards, { [cardId]: pass2 }).length).toBe(0);
+  });
+
+  it('preserves streak across Shabbat and toggled travel days', () => {
+    // Friday 2026-12-04 completed
+    let fri = createInitialStats('2026-12-04');
+    for (let i = 0; i < 10; i++) {
+      fri = updateStatsForAnswer(fri, true, '2026-12-04');
+    }
+    expect(fri.currentStreak).toBe(1);
+
+    // Skip Saturday 2026-12-05 (Shabbat) -> open Sunday 2026-12-06
+    const sun = normalizeStatsForToday(fri, '2026-12-06');
+    expect(sun.currentStreak).toBe(1);
+
+    let sunDone = sun;
+    for (let i = 0; i < 10; i++) {
+      sunDone = updateStatsForAnswer(sunDone, true, '2026-12-06');
+    }
+    expect(sunDone.currentStreak).toBe(2);
+
+    // Travel mode freezes streak on Monday 2026-12-07 -> resume Tuesday 2026-12-08
+    const travel = toggleTravelMode(sunDone, '2026-12-07');
+    expect(travel.travelModeEnabled).toBe(true);
+    const tue = normalizeStatsForToday(travel, '2026-12-08');
+    expect(tue.currentStreak).toBe(2);
+  });
+
+  it('includes all 9 required offline Cheat Sheet categories with Hebrew summaries', () => {
+    expect(CHEAT_SHEET_CATEGORIES.length).toBe(9);
+    for (const cat of CHEAT_SHEET_CATEGORIES) {
+      expect(CHEAT_SHEET_ENTRIES.some((e) => e.category === cat)).toBe(true);
+    }
+    for (const entry of CHEAT_SHEET_ENTRIES) {
+      expect(entry.title.trim().length).toBeGreaterThan(0);
+      expect(entry.command.trim().length).toBeGreaterThan(0);
+      expect(hasHebrew(entry.summary)).toBe(true);
     }
   });
 });
