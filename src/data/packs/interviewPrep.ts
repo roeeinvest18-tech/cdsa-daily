@@ -16,6 +16,7 @@ export const INTERVIEW_PREP_CARDS: Card[] = [
   {
     id: 'int-ids-vs-ips',
     topic: TOPIC,
+    difficulty: 'medium',
     type: 'flashcard',
     question: 'שאלת ריאיון: מה ההבדל בין IDS ל-IPS?',
     answer: 'IDS רק מזהה ומתריע מהצד (Detection), בעוד IPS יושב על הקו ויכול לחסום (Prevention)',
@@ -55,11 +56,89 @@ export const INTERVIEW_PREP_CARDS: Card[] = [
   {
     id: 'int-common-ports',
     topic: TOPIC,
+    difficulty: 'medium',
     type: 'flashcard',
     question: 'שאלת ריאיון חובה: אילו פרוטוקולים יושבים על פורטים 22, 53, 80, 88, 443, 445, 3389?',
     answer: '22 SSH | 53 DNS | 80 HTTP | 88 Kerberos | 443 HTTPS | 445 SMB | 3389 RDP',
     explanation:
       'פורט 22 (SSH) לשליטה מרחוק ב-Linux; פורט 53 (DNS) לתרגום שמות דומיין ל-IP; פורטים 80/443 לגלישת HTTP/HTTPS; פורט 88 לאימות Kerberos ב-AD; פורט 445 (SMB) לשיתוף קבצים ותנועה רוחבית ב-Windows; ופורט 3389 (RDP) לשולחן עבודה מרוחק.',
+  },
+  {
+    id: 'int-port-22',
+    topic: TOPIC,
+    subtopic: 'מושגי יסוד וכלים',
+    difficulty: 'easy',
+    type: 'flashcard',
+    question: 'Port 22',
+    answer: 'SSH (Secure Shell) — התחברות ושליטה מרחוק מוצפנת, בעיקר לשרתי Linux',
+    explanation:
+      'מחליף את Telnet הלא-מוצפן. בחקירת SOC בודקים ניסיונות Brute Force וכניסות מוצלחות ב-/var/log/auth.log או /var/log/secure, ומוודאים שאין חשיפה ישירה לאינטרנט.',
+  },
+  {
+    id: 'int-port-53',
+    topic: TOPIC,
+    subtopic: 'מושגי יסוד וכלים',
+    difficulty: 'easy',
+    type: 'flashcard',
+    question: 'Port 53',
+    answer: 'DNS (Domain Name System) — תרגום שמות דומיין לכתובות IP (UDP/TCP)',
+    explanation:
+      'עובד בעיקר על UDP לשאילתות רגילות ועל TCP להעברת אזורים (Zone Transfer) או תשובות גדולות. ב-SOC מחפשים שאילתות לדומיינים חשודים (Sysmon 22) או סימנים ל-DNS Tunneling.',
+  },
+  {
+    id: 'int-port-80',
+    topic: TOPIC,
+    subtopic: 'מושגי יסוד וכלים',
+    difficulty: 'easy',
+    type: 'flashcard',
+    question: 'Port 80',
+    answer: 'HTTP — גלישה ותעבורת אינטרנט לא מוצפנת (Plaintext)',
+    explanation:
+      'מכיוון שהתעבורה לא מוצפנת, ניתן לראות כותרות מלאות (URL, User-Agent, POST data) בלוגי Proxy/Zeek. תעבורת HTTP יוצאת מתהליך לא-דפדפני (כמו PowerShell) היא אינדיקציה חשודה להורדה או C2.',
+  },
+  {
+    id: 'int-port-88',
+    topic: TOPIC,
+    subtopic: 'מושגי יסוד וכלים',
+    difficulty: 'easy',
+    type: 'flashcard',
+    question: 'Port 88',
+    answer: 'Kerberos — פרוטוקול האימות הראשי בסביבות Active Directory',
+    explanation:
+      'תעבורה מול ה-Domain Controller (KDC) להנפקת TGT (אירוע 4768) וכרטיסי שירות TGS (אירוע 4769). ב-SOC מחפשים חריגות כמו בקשות RC4 מרובות (Kerberoasting) או ניסיונות Brute Force.',
+  },
+  {
+    id: 'int-port-443',
+    topic: TOPIC,
+    subtopic: 'מושגי יסוד וכלים',
+    difficulty: 'easy',
+    type: 'flashcard',
+    question: 'Port 443',
+    answer: 'HTTPS (HTTP מעל TLS/SSL) — תעבורת רשת מוצפנת',
+    explanation:
+      'רוב התקשורת הלגיטימית וגם תקשורת C2 רבה עוברים ב-443 כדי להשתלב ברעש. בחקירת SOC נעזרים ב-SNI, תעודת ה-SSL, JA3/JA4 ותבניות Beaconing מחזוריות.',
+  },
+  {
+    id: 'int-port-445',
+    topic: TOPIC,
+    subtopic: 'מושגי יסוד וכלים',
+    difficulty: 'easy',
+    type: 'flashcard',
+    question: 'Port 445',
+    answer: 'SMB (Server Message Block) — שיתוף קבצים, מדפסות וגישה מרוחקת ל-ADMIN$',
+    explanation:
+      'פרוטוקול קריטי לתנועה רוחבית (כמו PsExec והעתקת קבצים ל-ADMIN$/C$). ב-SOC מצליבים תעבורת 445 עם אירועי 5140/5145 ו-4624 מסוג 3 (Network).',
+  },
+  {
+    id: 'int-port-3389',
+    topic: TOPIC,
+    subtopic: 'מושגי יסוד וכלים',
+    difficulty: 'easy',
+    type: 'flashcard',
+    question: 'Port 3389',
+    answer: 'RDP (Remote Desktop Protocol) — שולחן עבודה מרוחק ב-Windows',
+    explanation:
+      'מאפשר שליטה גרפית מלאה בתחנה או בשרת. ב-SOC מנטרים אירוע 4624 עם Logon Type 10 (RemoteInteractive), בודקים את כתובת המקור ומוודאים ש-3389 לא פתוח ישירות לאינטרנט.',
   },
   {
     id: 'int-ir-lifecycle',
@@ -74,6 +153,7 @@ export const INTERVIEW_PREP_CARDS: Card[] = [
   {
     id: 'int-phishing-headers',
     topic: TOPIC,
+    difficulty: 'medium',
     type: 'flashcard',
     question: 'שאלת ריאיון: מה בודקים בכותרות אימייל חשוד לפישינג?',
     answer: 'תוצאות SPF, DKIM ו-DMARC, והשוואת שדה From מול Return-Path / Reply-To',

@@ -3,7 +3,7 @@ export type PracticeModeFilter = 'all' | 'flashcard' | 'interactive';
 export type DifficultyLevel = 'easy' | 'medium' | 'hard';
 export type DifficultyFilter = 'all' | DifficultyLevel;
 
-export const STARTER_PACK_VERSION = 'cdsa-cheatsheet-v11';
+export const STARTER_PACK_VERSION = 'cdsa-cheatsheet-v12';
 
 export const DEFAULT_TOPICS = [
   'SOC Interview Prep',
