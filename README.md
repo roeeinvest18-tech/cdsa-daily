@@ -3,7 +3,7 @@
 Lightweight, offline-first PWA for daily SOC Tier 1 & HTB CDSA knowledge retention, interview prep, and DFIR revision on mobile (iPhone 16 Pro friendly) and desktop.
 
 - **Live site:** https://roeeinvest18-tech.github.io/cdsa-daily/
-- **Starter pack version:** `cdsa-cheatsheet-v13` (**578** cards across **16** categories, **10** guided paths, and **73** offline cheat-sheet entries)
+- **Starter pack version:** `cdsa-cheatsheet-v14` (**606** cards across **16** categories, **10** guided paths, and **79** offline cheat-sheet entries)
 
 ## Categories (16)
 1. `SOC Interview Prep`
