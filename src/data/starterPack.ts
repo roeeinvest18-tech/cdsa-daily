@@ -19,6 +19,7 @@ import { SINGLE_CONCEPT_EASY_CARDS } from './packs/singleConceptEasy';
 import { PRE_TRIP_NEW_CATEGORIES_CARDS } from './packs/preTripNewCategories';
 import { PRE_TRIP_EXISTING_EXPANSIONS_CARDS } from './packs/preTripExistingExpansions';
 import { NOTEBOOKLM_ADDITIONS_CARDS } from './packs/notebooklmAdditions';
+import { ZEEK_PACK_CARDS } from './packs/zeekPack';
 
 export const STARTER_PACK: CardPack = {
   pack_id: STARTER_PACK_VERSION,
@@ -42,6 +43,7 @@ export const STARTER_PACK: CardPack = {
     ...PRE_TRIP_NEW_CATEGORIES_CARDS,
     ...PRE_TRIP_EXISTING_EXPANSIONS_CARDS,
     ...NOTEBOOKLM_ADDITIONS_CARDS,
+    ...ZEEK_PACK_CARDS,
     ...LEVELED_FLASHCARDS,
     ...EXTRA_MCQ_CARDS,
   ],
